@@ -6,6 +6,7 @@ import type { BriefPunkt } from "@/lib/agenter/finn/pipeline";
 import type { BriefVisning as Brief } from "@/lib/agenter/laes";
 import { langDato } from "@/lib/agenter/dato";
 import { temaForKilde } from "@/lib/agenter/tema";
+import { danskDag } from "@/lib/agenter/finn/pipeline";
 
 /** Temaet regnes ud fra første kilde, så også ældre briefs får det rigtige. */
 const tema = (p: BriefPunkt) => (p.sources[0] ? temaForKilde(p.sources[0].id, p.sources[0].type) : (p.tema ?? "Økonomi"));
@@ -43,6 +44,9 @@ export default function BriefVisning({
   /** Kun på dagens side: Finn svarer ud fra seneste brief, ikke arkivets. */
   kanSpoerge?: boolean;
 }) {
+  // "I dag" kun når briefen er fra i dag. Arkivet og den seneste brief
+  // under Finns pause viser deres egen dato.
+  const fraDato = brief && brief.dato !== danskDag(new Date()) ? brief.dato : null;
   // Briefs fra 22. oktober 2026 er analyser; ældre har punkter.
   const analyse = brief?.analyse ?? null;
   const punktBrief = brief && !analyse ? brief : null;
@@ -76,11 +80,11 @@ export default function BriefVisning({
 
       {!brief && <p className="font-[300] text-[1rem] text-stone">Finn har ikke skrevet sin første brief endnu.</p>}
 
-      {analyse && <AnalyseVisning a={analyse} />}
+      {analyse && <AnalyseVisning a={analyse} fraDato={fraDato} />}
 
       {punktBrief && medTal.length > 0 && (
         <section aria-labelledby="overblik-titel">
-          <Sektionstitel id="overblik-titel">Overblik i dag</Sektionstitel>
+          <Sektionstitel id="overblik-titel">{fraDato ? `Overblik, ${langDato(fraDato)}` : "Overblik i dag"}</Sektionstitel>
           <ul className="list-none p-0 m-0 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-3">
             {medTal.map(({ p, i }) => (
               <li key={i}>
@@ -102,7 +106,7 @@ export default function BriefVisning({
 
       {punktBrief && (
         <section aria-labelledby="brief-titel">
-          <Sektionstitel id="brief-titel">Dagens brief</Sektionstitel>
+          <Sektionstitel id="brief-titel">{fraDato ? `Briefen, ${langDato(fraDato)}` : "Dagens brief"}</Sektionstitel>
           <ol className="list-none p-0 m-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
             {punktBrief.items.map((p, i) => (
               <li key={i} id={anker[i]} className="scroll-mt-20">

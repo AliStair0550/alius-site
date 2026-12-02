@@ -285,3 +285,9 @@ tidspunkt holder Finn pause. Tidspunktet står ét sted,
 Intet slettes. Arkiv, replay, områdesider og regnskabstal står, og
 tallene på områdesiderne kommer fra Pulse og bliver ved med at
 opdateres. Sådan tændes der igen: står øverst i `pause.ts`.
+
+Overskrifterne siger "i dag" kun når briefen er fra i dag (`danskDag`).
+Ellers står briefens dato, fx "Elprisen 2. december 2026, time for time".
+Det gælder arkivet og den seneste brief under pausen: tallene i en brief
+er dens eget øjebliksbillede, ikke dagens. Finns sidste brief før pausen
+er fra 2. december 2026, skrevet 00.46 dansk tid for $0,18.

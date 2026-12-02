@@ -2,6 +2,7 @@ import Link from "next/link";
 import Glid from "@/components/agenter/Glid";
 import type { Afsnit, Analyse, DagensAnalyse, ElprisDag, Medietema } from "@/lib/agenter/finn/analyse";
 import { OMRAADER, omraade, type OmraadeNoegle } from "@/lib/agenter/finn/omraader";
+import { langDato } from "@/lib/agenter/dato";
 
 // Finns analyseudgave, fra 22. oktober 2026. Rækkefølgen er fast, men
 // indholdet skifter med tallene: dagens analyse handler om det område der
@@ -13,14 +14,20 @@ const navn = (o: OmraadeNoegle | null) => (o ? (omraade(o)?.navn ?? o) : "Økono
 /** Områdets egen side. */
 export const omraadeSti = (o: OmraadeNoegle) => `/agenter/finn/${o}`;
 
-export default function AnalyseVisning({ a }: { a: Analyse }) {
+/**
+ * fraDato er briefens dato når den IKKE er fra i dag (arkivet, eller den
+ * seneste brief mens Finn holder pause). Så siger overskrifterne datoen
+ * og ikke "i dag": tallene er briefens øjebliksbillede, ikke dagens.
+ */
+export default function AnalyseVisning({ a, fraDato = null }: { a: Analyse; fraDato?: string | null }) {
   const omraader = OMRAADER.filter((o) => a.omraader[o.noegle]);
+  const dag = fraDato ? langDato(fraDato) : null;
 
   return (
     <>
       {a.overblik.length > 0 && (
         <section aria-labelledby="overblik-titel">
-          <Sektionstitel id="overblik-titel">Overblik i dag</Sektionstitel>
+          <Sektionstitel id="overblik-titel">{dag ? `Overblik, ${dag}` : "Overblik i dag"}</Sektionstitel>
           <ul className="list-none p-0 m-0 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-3">
             {a.overblik.map((f) => (
               <li key={f.id}>
@@ -42,20 +49,20 @@ export default function AnalyseVisning({ a }: { a: Analyse }) {
 
       {a.dagens ? (
         <section id="dagens-analyse" aria-labelledby="dagens-titel" className="scroll-mt-20">
-          <Sektionstitel id="dagens-titel">Dagens analyse</Sektionstitel>
+          <Sektionstitel id="dagens-titel">{dag ? `Analysen, ${dag}` : "Dagens analyse"}</Sektionstitel>
           <Glid>
             <DagensKort d={a.dagens} />
           </Glid>
         </section>
       ) : (
         <p className="rounded-2xl bg-parchment border border-fog px-5 py-4 font-[300] text-[0.88rem] text-stone leading-[1.6]">
-          Dagens analyse holdt ikke Finns selvtjek og vises derfor ikke. Tallene herunder er beregnet direkte fra kilderne.
+          {dag ? `Analysen ${dag}` : "Dagens analyse"} holdt ikke Finns selvtjek og vises derfor ikke. Tallene herunder er beregnet direkte fra kilderne.
         </p>
       )}
 
       {a.elpris.length > 0 && (
         <section id="elpris" aria-labelledby="elpris-titel" className="scroll-mt-20">
-          <Sektionstitel id="elpris-titel">Elprisen i dag, time for time</Sektionstitel>
+          <Sektionstitel id="elpris-titel">{dag ? `Elprisen ${dag}, time for time` : "Elprisen i dag, time for time"}</Sektionstitel>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4">
             {a.elpris.map((e) => (
               <Glid key={e.kode}>

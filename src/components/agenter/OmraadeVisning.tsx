@@ -45,6 +45,7 @@ export default function OmraadeVisning({
   const nyt = analyse?.nyt.filter((n) => n.omraade === o.noegle) ?? [];
   const medier = analyse?.medier.filter((m) => m.omraade === o.noegle) ?? [];
   // Hvorfor der ikke er en læsning i dag, som Finn selv skrev det.
+  const fraIDag = briefDato === idag;
   const hvorforIkke = caveats.find((c) => c.startsWith("Ingen holdbar analyse i dag for:") && c.includes(o.navn));
 
   return (
@@ -86,7 +87,7 @@ export default function OmraadeVisning({
 
       {analyse?.dagens?.omraade === o.noegle && (
         <section aria-labelledby="dagens-titel">
-          <Sektionstitel id="dagens-titel">{pause ? "Seneste analyse" : "Dagens analyse"} handler om {o.navn.toLowerCase()}</Sektionstitel>
+          <Sektionstitel id="dagens-titel">{fraIDag ? "Dagens analyse" : `Analysen ${briefDato ? langDato(briefDato) : ""}`} handler om {o.navn.toLowerCase()}</Sektionstitel>
           <Glid>
             <DagensKort d={analyse.dagens} />
           </Glid>
@@ -109,7 +110,7 @@ export default function OmraadeVisning({
             {!analyse
               ? "Finn har ikke skrevet en analyse endnu. Tallene herunder kommer direkte fra kilderne."
               : hvorforIkke
-                ? "Finns læsning af området holdt ikke hans selvtjek i dag og vises derfor ikke. Tallene herunder kommer direkte fra kilderne."
+                ? `Finns læsning af området holdt ikke hans selvtjek ${fraIDag || !briefDato ? "i dag" : langDato(briefDato)} og vises derfor ikke. Tallene herunder kommer direkte fra kilderne.`
                 : "Briefen er fra før områdesiderne og har ingen læsning af området. Tallene herunder kommer direkte fra kilderne."}
           </p>
         )}
@@ -117,7 +118,7 @@ export default function OmraadeVisning({
 
       {o.noegle === "energi" && analyse && analyse.elpris.length > 0 && (
         <section aria-labelledby="elpris-titel">
-          <Sektionstitel id="elpris-titel">Elprisen i dag, time for time</Sektionstitel>
+          <Sektionstitel id="elpris-titel">{fraIDag || !briefDato ? "Elprisen i dag, time for time" : `Elprisen ${langDato(briefDato)}, time for time`}</Sektionstitel>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4">
             {analyse.elpris.map((e) => (
               <Elpris key={e.kode} dag={e} />
