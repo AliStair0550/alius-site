@@ -9,6 +9,43 @@ function authHeaders(): Record<string, string> {
 }
 
 // ============================================================
+// Genforsøg ved forbigående netværksfejl
+// ============================================================
+// api.statbank.dk nulstiller af og til forbindelsen eller svarer ikke
+// inden for connect-timeout (1/12 og 9/12 2026). Det fik hele trinnet til
+// at fejle, selvom et nyt forsøg sekunder efter gik igennem.
+//
+// Kun det forbigående prøves igen: fetch der kaster (ECONNRESET, timeout,
+// DNS) og 502/503/504. Et afslag (403, 429, 400) kastes med det samme.
+// Hvert genforsøg står i loggen, og efter sidste forsøg kastes den
+// oprindelige fejl. Intet bliver til "ingen data".
+
+const PAUSER_MS = [2_000, 5_000, 15_000];
+const FORBIGAAENDE_STATUS = new Set([502, 503, 504]);
+
+export async function dstFetch(
+  url: string,
+  init: RequestInit,
+  hvad: string,
+  vent: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))
+): Promise<Response> {
+  for (let forsoeg = 0; ; forsoeg++) {
+    let grund: string;
+    try {
+      const res = await fetch(url, init);
+      if (!FORBIGAAENDE_STATUS.has(res.status) || forsoeg >= PAUSER_MS.length) return res;
+      grund = `HTTP ${res.status}`;
+    } catch (e) {
+      if (forsoeg >= PAUSER_MS.length) throw e;
+      const err = e as Error & { cause?: { code?: string; message?: string } };
+      grund = err.cause?.code ?? err.cause?.message ?? err.message;
+    }
+    console.warn(`   DST ${hvad}: ${grund}, forsøg ${forsoeg + 1} af ${PAUSER_MS.length + 1}. Prøver igen om ${PAUSER_MS[forsoeg] / 1000} s.`);
+    await vent(PAUSER_MS[forsoeg]);
+  }
+}
+
+// ============================================================
 // Public types
 // ============================================================
 
@@ -49,7 +86,7 @@ export type DSTDataPoint = {
 
 export async function getTableMetadata(tableId: string): Promise<DSTMetadata> {
   const url = `${BASE_URL}/tableinfo/${tableId}?lang=da&format=JSON`;
-  const res = await fetch(url, { headers: authHeaders() });
+  const res = await dstFetch(url, { headers: authHeaders() }, `metadata for ${tableId}`);
 
   if (!res.ok) {
     throw new Error(`Failed to fetch metadata for ${tableId}: ${res.status} ${res.statusText}`);
@@ -89,7 +126,7 @@ export async function getTableData(
   tableId: string,
   filters: DSTFilter[]
 ): Promise<DSTDataPoint[]> {
-  const res = await fetch(`${BASE_URL}/data`, {
+  const res = await dstFetch(`${BASE_URL}/data`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -102,7 +139,7 @@ export async function getTableData(
       valuePresentation: "Value",
       variables: filters,
     }),
-  });
+  }, `data for ${tableId}`);
 
   if (!res.ok) {
     const text = await res.text();
