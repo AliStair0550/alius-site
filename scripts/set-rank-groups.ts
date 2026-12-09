@@ -91,6 +91,15 @@ const GROUPS: Group[] = [
     why: "Indeksniveauet er mellemregningen, og med yoy-transformation beregner det samme tal som årsændringen. COICOP-grupperne er komponenter i totalen. Årsændringen er det tal en direktør citerer.",
   },
   {
+    name: "paabegyndte-boliger",
+    winner: "dst.byg.paabegyndt.bolig",
+    members: [{ id: "dst.byg.paabegyndt" }, { id: "dst.byg.paabegyndt.bolig" }],
+    why:
+      "BYGV33 er ikke korrigeret for forsinkelser, så de seneste kvartaler er " +
+      "systematisk for lave og viste et fald der ikke fandtes (9/12 2026). " +
+      "BYGV99 er DST's korrigerede tal. BYGV33 bliver til kommunekortet.",
+  },
+  {
     name: "konkurser",
     winner: "dst.konkurs.total",
     members: [{ prefix: "dst.konkurs." }],

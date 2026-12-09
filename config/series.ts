@@ -138,6 +138,35 @@ export const SERIES: SeriesDef[] = [
       },
     },
   },
+  {
+    // Påbegyndte boliger fra DST's KORRIGEREDE tabel. Tilføjet 9. december
+    // 2026, fordi dst.byg.paabegyndt (BYGV33, via den gamle model) er
+    // "ikke korrigeret for forsinkelser": de seneste kvartaler mangler
+    // efterindberetninger til BBR. 3. kvartal 2026 stod som 1.499 og
+    // "laveste i ti år", mens BYGV99 giver omkring 5.300 for samme kvartal.
+    // Datakataloget advarede om netop dette. BYGV33 bliver til
+    // kommunekortet, som BYGV99 ikke har; denne serie bærer ranglisten.
+    id: "dst.byg.paabegyndt.bolig",
+    nameDa: "Påbegyndte boliger, hele landet",
+    source: "DST",
+    sourceRef: "BYGV99",
+    unit: "antal",
+    frequency: "MONTHLY",
+    layer: "LEADING",
+    revisionPolicy: "MINOR",
+    // Udgives kvartalsvis sammen med BYGV88, se dst.byg.tilladt.bolig.
+    expectedLagDays: 110,
+    attribution: DST("BYGV99"),
+    zTransform: "yoy",
+    dst: {
+      filters: {
+        BYGFASE: ["2"],
+        ANVENDELSE: ["10000"],
+        BYGHERRE: ["TOT"],
+        SÆSON: ["SÆSON"],
+      },
+    },
+  },
 
   // ==========================================================
   // REALISED
