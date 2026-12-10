@@ -88,9 +88,9 @@ const GITTER: Array<{ id: string; navn: string; forklaring: string }> = [
   },
   {
     id: "dst.byg.tilladt.bolig",
-    navn: "Byggetilladelser",
+    navn: "Byggetilladelser, boliger",
     forklaring:
-      "Etageareal der er givet tilladelse til. Byggeri der er besluttet, men ikke udført.",
+      "Etageareal til boliger, der fik byggetilladelse i måneden, renset for sæson. Byggeri der er besluttet, men ikke udført.",
   },
   {
     id: "dst.loen.privat",

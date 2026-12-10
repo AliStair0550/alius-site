@@ -145,8 +145,15 @@ export type Kandidat = {
   z: number;
   /** Seneste værdi, efter transformation. */
   vaerdi: number;
-  /** Seneste værdi i seriens egen enhed, utransformeret. */
+  /**
+   * Seneste MÅNEDS værdi i seriens egen enhed, utransformeret. For en
+   * daglig serie er det månedens gennemsnit, fordi sjældenheden er regnet
+   * på måneder: "kun 3 af 121 måneder" skal stå ved siden af det tal den
+   * er regnet på, ikke ved gårsdagens døgnpris.
+   */
   raaVaerdi: number;
+  /** Antal observationer bag raaVaerdi, når der er mere end én (daglige serier). null for månedstal. */
+  dageIMaaneden: number | null;
   periode: Date;
   /** Midten af vinduet. Sammenligningsgrundlaget. */
   normal: number;
@@ -407,7 +414,14 @@ export async function hentRangliste(
           vaerdi: b.sum / b.n,
         }));
 
-      const raaVaerdi = obs[obs.length - 1].value;
+      // Samme måned som z er regnet på. Findes den ikke i kurven, er noget
+      // galt mellem z og observationerne, og så skal det ikke gættes.
+      const sidsteMaaned = maanedlig.get(maanedNoegle(z.latestPeriod));
+      if (!sidsteMaaned) {
+        throw new Error(`${s.id} (${areaCode}): z er regnet på ${z.latestPeriod.toISOString().slice(0, 7)}, men den måned findes ikke i observationerne.`);
+      }
+      const raaVaerdi = sidsteMaaned.sum / sidsteMaaned.n;
+      const dageIMaaneden = sidsteMaaned.n > 1 ? sidsteMaaned.n : null;
 
       kandidater.push({
         seriesId: s.id,
@@ -422,6 +436,7 @@ export async function hentRangliste(
         z: z.z,
         vaerdi: z.latest,
         raaVaerdi,
+        dageIMaaneden,
         periode: z.latestPeriod,
         normal: z.center,
         transform,

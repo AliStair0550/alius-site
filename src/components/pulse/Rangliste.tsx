@@ -173,7 +173,7 @@ function Kort({ k, aar }: { k: Kandidat; aar: number }) {
         {formatVaerdi(k.raaVaerdi, k.enhed)}
       </p>
       <p className="text-[13px] text-stone opacity-70 mb-5">
-        {periodeTekst(k.periode)}
+        {periodeTekst(k.periode)}{k.dageIMaaneden ? `, gennemsnit af ${k.dageIMaaneden} dage` : ""}
       </p>
 
       <Kurve punkter={k.kurve} />
@@ -283,7 +283,7 @@ function RoligListe({ rolige }: { rolige: Kandidat[] }) {
               {formatVaerdi(k.raaVaerdi, k.enhed)}
             </span>
             <span className="text-[12px] text-stone opacity-50">
-              {periodeTekst(k.periode)}
+              {periodeTekst(k.periode)}{k.dageIMaaneden ? `, gennemsnit af ${k.dageIMaaneden} dage` : ""}
             </span>
           </li>
         ))}

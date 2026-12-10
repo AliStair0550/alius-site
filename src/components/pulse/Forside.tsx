@@ -147,7 +147,7 @@ function Signal({ k }: { k: Kandidat }) {
           <span className="text-moss" aria-hidden>
             {opad ? "▲" : "▼"}
           </span>{" "}
-          {sjaeldenhed(k)} &#183; {periode(k.periode)}
+          {sjaeldenhed(k)} &#183; {periode(k.periode)}{k.dageIMaaneden ? `, gennemsnit af ${k.dageIMaaneden} dage` : ""}
         </p>
       </div>
 

@@ -32,6 +32,7 @@ function kandidat(over: Partial<Kandidat> & { seriesId: string; z: number }): Ka
     hentet: NU,
     vaerdi: 1,
     raaVaerdi: 1,
+    dageIMaaneden: null,
     periode: NU,
     normal: 0,
     transform: "level",
